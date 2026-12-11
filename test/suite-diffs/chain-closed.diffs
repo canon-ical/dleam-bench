@@ -1,0 +1,7 @@
+diff -U3 /e/intra-grant-inplace-db.out /r/intra-grant-inplace-db.out
+--- /e/intra-grant-inplace-db.out
++++ /r/intra-grant-inplace-db.out
+@@ -10,3 +10,5 @@
+ step c1: COMMIT;
+-(0 rows)
++setting of application name failed: server closed the connection unexpectedly

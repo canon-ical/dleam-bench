@@ -1,0 +1,20 @@
+{
+ "date_utc": "2026-12-11T05:28:56Z",
+ "bundle": "dleam-core-30e9e14e32f1-9cbf62a033e4",
+ "bundle_digest": "e52c5a1a94c8d2ddef4914be619b3df4aa99435a74eb0da345ef623de1a15eb0",
+ "wbxcore_sha256": "495ca004352d5343132c78d79f3d77f276c64e38ba894f2be3a23025389ee14a",
+ "guest_wasm_sha256": "70151891ab9055c16ac791676dda7a86d6f32e424cb3cf9d2d33cfc5c408dfe3",
+ "bench_tools_commit": "ef9a2d7",
+ "region": "tyo",
+ "primary_type": "OCI VM.Standard.E4.Flex 1 OCPU 4GB",
+ "standby_type": "Lightsail medium_3_0",
+ "witness_type": "Lightsail small_3_0",
+ "primary_kernel": "7.0.0-1013-oracle",
+ "standby_kernel": "7.0.0-1014-aws",
+ "isolation": {
+  "load_rate": null
+ },
+ "client_kernel": "7.0.0-1021-aws",
+ "libpq": "PostgreSQL 19.0 (Ubuntu 19.0-2.pgdg24.04+1)",
+ "pgbench": "pgbench (PostgreSQL) 19.0 (Ubuntu 19.0-2.pgdg24.04+1)"
+}

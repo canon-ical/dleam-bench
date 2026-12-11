@@ -1,0 +1,136 @@
+# Declared hunks inside individual tests (read by suite/hunks.py through suite/compare.sh). Synchronised from the core
+# repository's ci/regress at dleam-core 493b20ec (host and guest identical to the bundle core d86d8300; it differs from it only
+# in ci/regress and the core's experiment scripts); the keys are unchanged, the comments are rewritten in English.
+# One per line: <suite>:<test> <key>. The key is a substring of a line in the diff hunk (literal, no line numbers).
+# A not-ok test counts as ok only when every hunk of its diff is declared; one undeclared hunk keeps it not ok.
+# `key1 && key2` must match in the same hunk; `> key` allows one later hunk after the previous root matched.
+# Lines belong to the item of the preceding `@item <name>` (the six items marked with the reference mark in the results).
+
+@item server configuration and files
+# Superuser-only server files. The core reads neither pg_hba.conf nor pg_ident.conf (authentication is done at the
+# endpoint) and does not expose the node's WAL or data directory to a tenant; a tenant role gets the same
+# permission error as on stock PostgreSQL.
+regress:sysviews pg_hba_file_rules is not supported
+regress:sysviews pg_ident_file_mappings is not supported
+regress:misc_functions could not open directory "pg_wal"
+regress:misc_functions could not open file "postmaster.pid" for reading
+regress:misc_functions could not stat file "postmaster.pid"
+
+@item parallel query
+# Parallel query is not offered: setting the parallel GUCs is refused (parameter "..." cannot be changed), a refusal inside
+# a transaction aborts it (current transaction is aborted ...), and plans lose their Gather nodes.
+# Three hunks have their key only in a context line: select_distinct (row order of DISTINCT after the refusal),
+# subselect (plan shape without parallelism, the next statement is a reset) and select_parallel (wrk_launched t -> f).
+regress:privileges parameter "debug_parallel_query" cannot be changed
+regress:numeric parameter "max_parallel_workers_per_gather" cannot be changed
+regress:select_distinct parameter "max_parallel_workers_per_gather" cannot be changed
+regress:select_distinct distinct_func(a INT)
+regress:select_distinct Gather
+regress:subselect parameter "max_parallel_workers_per_gather" cannot be changed
+regress:subselect Gather
+regress:subselect reset max_parallel_workers_per_gather
+regress:join parameter "max_parallel_workers_per_gather" cannot be changed
+regress:aggregates parameter "max_parallel_workers_per_gather" cannot be changed
+regress:aggregates Gather
+regress:aggregates current transaction is aborted, commands ignored until end of transaction block
+regress:btree_index parameter "max_parallel_maintenance_workers" cannot be changed
+regress:brin parameter "max_parallel_maintenance_workers" cannot be changed
+regress:join_hash parameter "max_parallel_workers_per_gather" cannot be changed
+regress:join_hash current transaction is aborted, commands ignored until end of transaction block
+regress:tidrangescan parameter "max_parallel_workers_per_gather" cannot be changed
+regress:incremental_sort parameter "max_parallel_workers_per_gather" cannot be changed
+regress:incremental_sort Gather
+regress:psql parameter "debug_parallel_query" cannot be changed
+regress:select_parallel parameter "max_parallel_workers_per_gather" cannot be changed
+regress:select_parallel current transaction is aborted, commands ignored until end of transaction block
+regress:select_parallel parameter "debug_parallel_query" cannot be changed
+regress:select_parallel wrk_launched
+regress:write_parallel parameter "max_parallel_workers_per_gather" cannot be changed
+regress:vacuum_parallel parameter "max_parallel_maintenance_workers" cannot be changed
+regress:plpgsql parameter "debug_parallel_query" cannot be changed
+regress:with parameter "debug_parallel_query" cannot be changed
+regress:rowtypes_alter parameter "debug_parallel_query" cannot be changed
+regress:rowtypes_alter parameter "max_parallel_workers_per_gather" cannot be changed
+regress:rowtypes_alter Gather
+regress:partition_join parameter "max_parallel_workers_per_gather" cannot be changed
+regress:partition_join parameter "debug_parallel_query" cannot be changed
+regress:partition_prune parameter "max_parallel_workers_per_gather" cannot be changed
+regress:partition_prune Gather
+regress:partition_aggregate parameter "max_parallel_workers_per_gather" cannot be changed
+regress:partition_aggregate Gather
+regress:tuplesort parameter "max_parallel_maintenance_workers" cannot be changed
+regress:memoize parameter "max_parallel_workers_per_gather" cannot be changed
+regress:eager_aggregate parameter "max_parallel_workers_per_gather" cannot be changed
+isolation:rowtypes-alter parameter "max_parallel_workers_per_gather" cannot be changed
+isolation:serializable-parallel parameter "debug_parallel_query" cannot be changed
+isolation:deadlock-parallel parameter "debug_parallel_query" cannot be changed
+regress:explain parameter "max_parallel_workers_per_gather" cannot be changed
+regress:explain current transaction is aborted, commands ignored until end of transaction block
+
+@item tablespaces
+# Tenants cannot create tablespaces (CREATE TABLESPACE is refused); the stats hunks are the follow-on results.
+regress:test_setup CREATE TABLESPACE is not supported
+regress:stats tablespace "regress_tblspace" does not exist
+regress:stats io_sum_shared_before_reads
+regress:stats io_sum_local_new_tblspc_writes
+isolation:tablespace-dependency-locking CREATE TABLESPACE is not supported
+
+@item CREATE DATABASE and other databases
+# A tenant sees only its own database (no template1, no postgres in pg_database) and cannot VACUUM the
+# cluster-wide shared catalogs.
+regress:regproc database "template1" does not exist
+regress:regproc to_regdatabase('template1')
+regress:type_sanity database "template1" does not exist
+regress:type_sanity relation "tab_core_types" does not exist
+regress:prepare datname | datistemplate | datallowconn
+regress:vacuum permission denied to vacuum "pg_
+regress:sanity_check permission denied to vacuum "pg_
+isolation:intra-grant-inplace-db permission denied to vacuum "pg_
+
+@item plan limits
+# The suite runs as a customer would, with the paid plan limits on (statement WAL, statement CPU time, connections).
+# Each key joins the limit ERROR and the failing statement with &&, so another statement hitting a limit stays outside.
+# Continuations (>) cover only the follow-on results of a failed INSERT (empty table). The limit value is not part of the key
+# (it is bandwidth x seconds and changes with the plan); the key is the limit ERROR text (PLAN_MARKS in suite/hunks.py) and the
+# failing statement.
+regress:index_including_gist statement WAL size exceeds "dleam.statement_wal_limit" && INSERT INTO tbl_gist SELECT x, 2*x, 3*x
+regress:index_including_gist > c1 | c2 | c3 | c4 && (0 rows)
+regress:hash_index statement WAL size exceeds "dleam.statement_wal_limit" && INSERT INTO hash_split_heap SELECT a/2 FROM generate_series(1, 25000)
+regress:gin statement WAL size exceeds "dleam.statement_wal_limit" && insert into gin_test_tbl select array[1, 2, g]
+regress:gist statement WAL size exceeds "dleam.statement_wal_limit" && select g,        point(g*10, g*10)
+regress:bitmapops statement WAL size exceeds "dleam.statement_wal_limit" && FROM generate_series(1,70000) r
+regress:bitmapops > FROM bmscantest WHERE a = 1 AND b = 1 && skip fetch optimization
+regress:bitmapops > FROM bmscantest WHERE a = 1 OR b = 1
+regress:vacuum_parallel statement WAL size exceeds "dleam.statement_wal_limit" && INSERT INTO parallel_vacuum_table SELECT i FROM generate_series(1, 10000)
+regress:btree_index canceling statement due to statement CPU time limit && INSERT INTO dedup_unique_test_table SELECT 1
+regress:btree_index statement WAL size exceeds "dleam.statement_wal_limit" && INSERT INTO delete_test_table SELECT i, 1, 2, 3
+# isolation setup of 1,000,000 rows (the statement is not in the diff; only the failed setup is allowed)
+isolation:multiple-row-versions setup failed: ERROR:  statement WAL size exceeds "dleam.statement_wal_limit"
+# With the statement WAL limit at 5 seconds of bandwidth (paid: 20 MB), the same INSERT (59 MB of WAL on stock PostgreSQL)
+# reaches the paid CPU limit of 1,000 ms before the WAL limit.
+isolation:multiple-row-versions setup failed: ERROR:  canceling statement due to statement CPU time limit && the limit is "dleam.statement_cpu_limit" (1000 ms)
+# 8 connections per database (paid). deadlock-hard opens 8 sessions plus its monitoring session.
+isolation:deadlock-hard FATAL:  too many connections for database "isolation_regression"
+
+@item one DDL at a time per database
+# The front gives a database one DDL connection at a time, so two sessions of one database running DDL concurrently do not
+# happen for a customer. The suite's test proxy gives every session the DDL lane, so the second concurrent DDL waits for the
+# lane and isolationtester cancels it after 40 seconds.
+isolation:intra-grant-inplace waiting for the cluster's DDL lane
+isolation:reindex-schema waiting for the cluster's DDL lane
+isolation:multiple-cic waiting for the cluster's DDL lane
+isolation:vacuum-concurrent-drop waiting for the cluster's DDL lane
+isolation:vacuum-concurrent-drop > current transaction is aborted, commands ignored until end of transaction block
+# The teardown DDL is cancelled at the DDL lane hold limit and the test stops at 40 seconds (seen with the paid plan).
+isolation:insert-conflict-do-update-4 canceling statement due to DDL lane hold limit
+# Chain: the test above is cut by the 61-second watchdog, and its cleanup ends the connection of the next test (it fails at
+# its start, before the test itself runs).
+# The diff lines of the chain take two forms, depending on the order the connections close (S6: one line, `setting of application
+# name failed: FATAL:  ...administrator command`; B4a: `FATAL:  ...administrator command`, then `setting of application name
+# failed: server closed...` on the next line, so the two split into two lines). The key matches only when "administrator command"
+# and "setting of application name failed" are in the same hunk; `server closed the connection unexpectedly` alone is not covered
+# (a real failure must not be hidden).
+isolation:intra-grant-inplace-db terminating connection due to administrator command && setting of application name failed
+# propagate-lock-delete showed up in B4a as `Connection 1 failed: ... FATAL:  ...administrator command` (one connection-failure
+# line, no application-name line), so its key is "administrator command" alone (it also matches the one-line S6 form).
+isolation:propagate-lock-delete terminating connection due to administrator command

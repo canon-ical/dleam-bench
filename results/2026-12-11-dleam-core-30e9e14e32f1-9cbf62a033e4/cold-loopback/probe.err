@@ -1,0 +1,3 @@
+probe round=1 n=600 bad=0
+probe round=2 n=600 bad=0
+probe round=3 n=600 bad=0

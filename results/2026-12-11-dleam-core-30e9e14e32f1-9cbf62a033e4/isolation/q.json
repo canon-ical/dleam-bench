@@ -1,0 +1,7 @@
+{
+ "mode": "list",
+ "sql": "SELECT i.id, i.title, i.amount, i.status, i.created_at, c.name, c.plan FROM bench_items i JOIN bench_customers c ON c.id = i.customer_id WHERE i.category = $1 ORDER BY i.created_at DESC LIMIT 100",
+ "bench_customers_rows": 1000,
+ "bench_items_rows": 10000,
+ "rows_per_category": 100
+}

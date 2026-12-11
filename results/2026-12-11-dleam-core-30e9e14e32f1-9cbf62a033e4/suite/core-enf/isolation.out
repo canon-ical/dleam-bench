@@ -1,0 +1,241 @@
+# using postmaster on 127.0.0.1, port 5499
+ok 1         - read-only-anomaly                        1325 ms
+ok 2         - read-only-anomaly-2                        76 ms
+ok 3         - read-only-anomaly-3                        83 ms
+ok 4         - read-write-unique                          67 ms
+ok 5         - read-write-unique-2                        68 ms
+ok 6         - read-write-unique-3                        61 ms
+ok 7         - read-write-unique-4                       106 ms
+ok 8         - simple-write-skew                         118 ms
+ok 9         - receipt-report                           3727 ms
+ok 10        - temporal-range-integrity                  432 ms
+ok 11        - project-manager                           415 ms
+ok 12        - classroom-scheduling                      272 ms
+ok 13        - total-cash                                355 ms
+ok 14        - referential-integrity                     386 ms
+ok 15        - ri-trigger                                218 ms
+ok 16        - partial-index                            5789 ms
+ok 17        - two-ids                                   860 ms
+# diff -U3 /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/multiple-row-versions.out /home/ubuntu/runs/regress-core-isolation/results/multiple-row-versions.out
+# --- /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/multiple-row-versions.out	2026-11-16 20:02:58.000000000 +0000
+# +++ /home/ubuntu/runs/regress-core-isolation/results/multiple-row-versions.out	2026-12-11 00:30:27.935867748 +0000
+# @@ -1,30 +1,5 @@
+#  Parsed test spec with 4 sessions
+#  
+#  starting permutation: rx1 wx2 c2 wx3 ry3 wy4 rz4 c4 c3 wz1 c1
+# -step rx1: SELECT * FROM t WHERE id = 1000000;
+# -     id|txt
+# --------+---
+# -1000000|   
+# -(1 row)
+# -
+# -step wx2: UPDATE t SET txt = 'b' WHERE id = 1000000;
+# -step c2: COMMIT;
+# -step wx3: UPDATE t SET txt = 'c' WHERE id = 1000000;
+# -step ry3: SELECT * FROM t WHERE id = 500000;
+# -    id|txt
+# -------+---
+# -500000|   
+# -(1 row)
+# -
+# -step wy4: UPDATE t SET txt = 'd' WHERE id = 500000;
+# -step rz4: SELECT * FROM t WHERE id = 1;
+# -id|txt
+# ---+---
+# - 1|   
+# -(1 row)
+# -
+# -step c4: COMMIT;
+# -step c3: COMMIT;
+# -step wz1: UPDATE t SET txt = 'a' WHERE id = 1;
+# -ERROR:  could not serialize access due to read/write dependencies among transactions
+# -step c1: COMMIT;
+# +setup failed: ERROR:  canceling statement due to statement CPU time limit
+# +DETAIL:  The statement used 1000 ms of CPU time; the limit is "dleam.statement_cpu_limit" (1000 ms).
+not ok 18    - multiple-row-versions                    3035 ms
+# (test process exited with exit code 1)
+ok 19        - index-only-scan                          3977 ms
+ok 20        - index-only-bitmapscan                      53 ms
+ok 21        - predicate-lock-hot-tuple                   45 ms
+ok 22        - update-conflict-out                        75 ms
+ok 23        - deadlock-simple                            45 ms
+# diff -U3 /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/deadlock-hard.out /home/ubuntu/runs/regress-core-isolation/results/deadlock-hard.out
+# --- /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/deadlock-hard.out	2026-11-16 20:02:58.000000000 +0000
+# +++ /home/ubuntu/runs/regress-core-isolation/results/deadlock-hard.out	2026-12-11 00:30:32.424929908 +0000
+# @@ -1,36 +1,2 @@
+#  Parsed test spec with 8 sessions
+# -
+# -starting permutation: s1a1 s2a2 s3a3 s4a4 s5a5 s6a6 s7a7 s8a8 s1a2 s2a3 s3a4 s4a5 s5a6 s6a7 s7a8 s8a1 s8c s7c s6c s5c s4c s3c s2c s1c
+# -step s1a1: LOCK TABLE a1;
+# -step s2a2: LOCK TABLE a2;
+# -step s3a3: LOCK TABLE a3;
+# -step s4a4: LOCK TABLE a4;
+# -step s5a5: LOCK TABLE a5;
+# -step s6a6: LOCK TABLE a6;
+# -step s7a7: LOCK TABLE a7;
+# -step s8a8: LOCK TABLE a8;
+# -step s1a2: LOCK TABLE a2; <waiting ...>
+# -step s2a3: LOCK TABLE a3; <waiting ...>
+# -step s3a4: LOCK TABLE a4; <waiting ...>
+# -step s4a5: LOCK TABLE a5; <waiting ...>
+# -step s5a6: LOCK TABLE a6; <waiting ...>
+# -step s6a7: LOCK TABLE a7; <waiting ...>
+# -step s7a8: LOCK TABLE a8; <waiting ...>
+# -step s8a1: LOCK TABLE a1; <waiting ...>
+# -step s8a1: <... completed>
+# -ERROR:  deadlock detected
+# -step s7a8: <... completed>
+# -step s8c: COMMIT;
+# -step s7c: COMMIT;
+# -step s6a7: <... completed>
+# -step s6c: COMMIT;
+# -step s5a6: <... completed>
+# -step s5c: COMMIT;
+# -step s4a5: <... completed>
+# -step s4c: COMMIT;
+# -step s3a4: <... completed>
+# -step s3c: COMMIT;
+# -step s2a3: <... completed>
+# -step s2c: COMMIT;
+# -step s1a2: <... completed>
+# -step s1c: COMMIT;
+# +Connection 8 failed: connection to server at "127.0.0.1", port 5499 failed: FATAL:  too many connections for database "isolation_regression"
+not ok 24    - deadlock-hard                             281 ms
+# (test process exited with exit code 1)
+ok 25        - deadlock-soft                             182 ms
+ok 26        - deadlock-soft-2                           213 ms
+# diff -U3 /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/deadlock-parallel.out /home/ubuntu/runs/regress-core-isolation/results/deadlock-parallel.out
+# --- /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/deadlock-parallel.out	2026-11-16 20:02:58.000000000 +0000
+# +++ /home/ubuntu/runs/regress-core-isolation/results/deadlock-parallel.out	2026-12-11 00:30:33.097939209 +0000
+# (diff output truncated and silencing output for further failing tests...)
+not ok 27    - deadlock-parallel                         268 ms
+# (test process exited with exit code 1)
+ok 28        - detach-partition-concurrently-1           602 ms
+ok 29        - detach-partition-concurrently-2           240 ms
+ok 30        - detach-partition-concurrently-3           570 ms
+ok 31        - detach-partition-concurrently-4           972 ms
+ok 32        - fk-contention                              80 ms
+ok 33        - fk-deadlock                               331 ms
+ok 34        - fk-deadlock2                              281 ms
+ok 35        - fk-partitioned-1                          383 ms
+ok 36        - fk-partitioned-2                          211 ms
+ok 37        - fk-snapshot                               326 ms
+ok 38        - fk-snapshot-2                             253 ms
+ok 39        - fk-snapshot-3                             603 ms
+ok 40        - fk-concurrent-pk-upd                      197 ms
+ok 41        - fk-crosstype-recheck                      131 ms
+ok 42        - fk-fastpath-null-key                       74 ms
+ok 43        - subxid-overflow                            98 ms
+ok 44        - eval-plan-qual                           4735 ms
+ok 45        - eval-plan-qual-dropped-column              78 ms
+ok 46        - eval-plan-qual-resjunk                     96 ms
+ok 47        - eval-plan-qual-rowtype-alter              128 ms
+ok 48        - eval-plan-qual-trigger                   1345 ms
+ok 49        - eval-plan-qual-partition-prune            110 ms
+ok 50        - inplace-inval                              61 ms
+# (diff output truncated and silencing output for further failing tests...)
+not ok 51    - intra-grant-inplace                     64101 ms
+# (test process was terminated by signal 15: Terminated)
+# (diff output truncated and silencing output for further failing tests...)
+not ok 52    - intra-grant-inplace-db                    231 ms
+ok 53        - lock-update-delete                        626 ms
+ok 54        - lock-update-traversal                      81 ms
+ok 55        - inherit-temp                              167 ms
+ok 56        - temp-schema-cleanup                       103 ms
+ok 57        - insert-conflict-do-nothing                 73 ms
+ok 58        - insert-conflict-do-nothing-2              151 ms
+ok 59        - insert-conflict-do-update                  72 ms
+ok 60        - insert-conflict-do-update-2                72 ms
+ok 61        - insert-conflict-do-update-3                54 ms
+ok 62        - insert-conflict-do-update-4               150 ms
+ok 63        - insert-conflict-specconflict             1248 ms
+ok 64        - insert-conflict-do-select                 147 ms
+ok 65        - insert-conflict-serializable              146 ms
+ok 66        - merge-insert-update                       154 ms
+ok 67        - merge-delete                             1249 ms
+ok 68        - merge-update                              640 ms
+ok 69        - merge-match-recheck                       992 ms
+ok 70        - merge-join                                121 ms
+ok 71        - delete-abort-savept                       210 ms
+ok 72        - delete-abort-savept-2                     110 ms
+ok 73        - aborted-keyrevoke                         207 ms
+ok 74        - multixact-no-deadlock                      79 ms
+ok 75        - multixact-no-forget                       149 ms
+ok 76        - multixact-stats                            49 ms
+ok 77        - lock-committed-update                     752 ms
+ok 78        - lock-committed-keyupdate                  684 ms
+ok 79        - update-locked-tuple                       152 ms
+ok 80        - reindex-concurrently                      324 ms
+ok 81        - reindex-concurrently-toast               1736 ms
+# (diff output truncated and silencing output for further failing tests...)
+not ok 82    - reindex-schema                          63326 ms
+# (test process was terminated by signal 15: Terminated)
+ok 83        - propagate-lock-delete                     343 ms
+ok 84        - tuplelock-conflict                        491 ms
+ok 85        - tuplelock-update                          284 ms
+ok 86        - tuplelock-upgrade-no-deadlock             743 ms
+ok 87        - tuplelock-partition                        95 ms
+ok 88        - freeze-the-dead                            70 ms
+ok 89        - nowait                                     93 ms
+ok 90        - nowait-2                                   63 ms
+ok 91        - nowait-3                                   74 ms
+ok 92        - nowait-4                                   85 ms
+ok 93        - nowait-5                                   86 ms
+ok 94        - skip-locked                               282 ms
+ok 95        - skip-locked-2                              72 ms
+ok 96        - skip-locked-3                              81 ms
+ok 97        - skip-locked-4                              92 ms
+ok 98        - drop-index-concurrently-1                 120 ms
+# (diff output truncated and silencing output for further failing tests...)
+not ok 99    - multiple-cic                            40082 ms
+ok 100       - alter-domain-validate                     113 ms
+ok 101       - alter-table-1                            5418 ms
+ok 102       - alter-table-2                            1796 ms
+ok 103       - alter-table-3                             774 ms
+ok 104       - alter-table-4                             128 ms
+ok 105       - create-trigger                            315 ms
+ok 106       - sequence-ddl                              101 ms
+# (diff output truncated and silencing output for further failing tests...)
+not ok 107   - rowtypes-alter                             47 ms
+# (test process exited with exit code 1)
+ok 108       - async-notify                               88 ms
+ok 109       - vacuum-no-cleanup-lock                    118 ms
+ok 110       - timeouts                                  190 ms
+# (diff output truncated and silencing output for further failing tests...)
+not ok 111   - vacuum-concurrent-drop                  40095 ms
+ok 112       - vacuum-conflict                           176 ms
+ok 113       - vacuum-skip-locked                        189 ms
+ok 114       - stats                                    1385 ms
+ok 115       - horizons                                   91 ms
+ok 116       - predicate-hash                            416 ms
+ok 117       - predicate-gist                           4646 ms
+ok 118       - predicate-gin                            8996 ms
+ok 119       - partition-concurrent-attach               131 ms
+ok 120       - partition-drop-index-locking              150 ms
+ok 121       - partition-key-update-1                    854 ms
+ok 122       - partition-key-update-2                    132 ms
+ok 123       - partition-key-update-3                    391 ms
+ok 124       - partition-key-update-4                    193 ms
+ok 125       - plpgsql-toast                             244 ms
+ok 126       - cluster-conflict                           73 ms
+ok 127       - cluster-conflict-partition                102 ms
+ok 128       - cluster-toast-value-reuse                  81 ms
+ok 129       - truncate-conflict                         100 ms
+# (diff output truncated and silencing output for further failing tests...)
+not ok 130   - serializable-parallel                      47 ms
+# (test process exited with exit code 1)
+ok 131       - serializable-parallel-2                    41 ms
+ok 132       - serializable-parallel-3                    58 ms
+ok 133       - matview-write-skew                        319 ms
+ok 134       - lock-nowait                                56 ms
+ok 135       - ddl-dependency-locking                    336 ms
+# (diff output truncated and silencing output for further failing tests...)
+not ok 136   - tablespace-dependency-locking              40 ms
+# (test process exited with exit code 1)
+ok 137       - pub-concurrent-drop                        51 ms
+ok 138       - type-ddl-locking                          247 ms
+ok 139       - drop-owned-grant                           48 ms
+1..139
+# 11 of 139 tests failed.
+# The differences that caused some tests to fail can be viewed in the file "/home/ubuntu/runs/regress-core-isolation/regression.diffs".
+# A copy of the test summary that you see above is saved in the file "/home/ubuntu/runs/regress-core-isolation/regression.out".

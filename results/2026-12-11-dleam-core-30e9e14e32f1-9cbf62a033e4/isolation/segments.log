@@ -1,0 +1,54 @@
+2026-12-11T03:42:09Z list tables ready on bencha0001: bench_customers 1000 rows, bench_items 10000 rows
+segment L599 1 B start 2026-12-11T03:42:09Z
+segment L599 1 B qprobe rc=0 2026-12-11T03:47:07Z
+segment L599 1 N start 2026-12-11T03:47:23Z
+segment L599 1 N qprobe rc=0 2026-12-11T03:58:22Z
+segment L599 1 N noise: neighbours 154 of 599 reported, 115024 transactions, 0 failed, error lines: connection 964, aborted 74, other 0 2026-12-11T03:59:12Z
+segment L599 2 B start 2026-12-11T03:59:22Z
+segment L599 2 B qprobe rc=0 2026-12-11T04:04:20Z
+segment L599 2 N start 2026-12-11T04:04:36Z
+segment L599 2 N qprobe rc=0 2026-12-11T04:15:34Z
+segment L599 2 N noise: neighbours 220 of 599 reported, 99855 transactions, 0 failed, error lines: connection 791, aborted 33, other 0 2026-12-11T04:16:22Z
+segment L599 3 B start 2026-12-11T04:16:32Z
+segment L599 3 B qprobe rc=0 2026-12-11T04:21:30Z
+segment L599 3 N start 2026-12-11T04:21:47Z
+segment L599 3 N qprobe rc=1 2026-12-11T04:32:45Z
+segment L599 3 N FAILED: q probe exited 1 (q errors or no connection, qprobe.err) 2026-12-11T04:32:45Z
+segment L599 3 N noise: neighbours 221 of 599 reported, 99375 transactions, 0 failed, error lines: connection 796, aborted 40, other 0 2026-12-11T04:33:31Z
+segment L2 1 B start 2026-12-11T04:33:41Z
+segment L2 1 B qprobe rc=0 2026-12-11T04:38:39Z
+segment L2 1 N start 2026-12-11T04:38:54Z
+segment L2 1 N qprobe rc=0 2026-12-11T04:49:52Z
+segment L2 1 N noise: neighbours 2 of 2 reported, 42090 transactions, 0 failed, error lines: connection 0, aborted 0, other 0 2026-12-11T04:50:01Z
+segment L2 2 B start 2026-12-11T04:50:11Z
+segment L2 2 B qprobe rc=0 2026-12-11T04:55:09Z
+segment L2 2 N start 2026-12-11T04:55:24Z
+segment L2 2 N qprobe rc=0 2026-12-11T05:06:22Z
+segment L2 2 N noise: neighbours 2 of 2 reported, 42481 transactions, 0 failed, error lines: connection 0, aborted 0, other 0 2026-12-11T05:06:31Z
+segment L2 3 B start 2026-12-11T05:06:41Z
+segment L2 3 B qprobe rc=0 2026-12-11T05:11:39Z
+segment L2 3 N start 2026-12-11T05:11:53Z
+segment L2 3 N qprobe rc=0 2026-12-11T05:22:51Z
+segment L2 3 N noise: neighbours 2 of 2 reported, 42014 transactions, 0 failed, error lines: connection 0, aborted 0, other 0 2026-12-11T05:23:00Z
+2026-12-11T03:42:12Z list tables ready on benchb0001: bench_customers 1000 rows, bench_items 10000 rows
+segment L150 1 B start 2026-12-11T03:42:12Z
+segment L150 1 B qprobe rc=0 2026-12-11T03:47:10Z
+segment L150 1 N start 2026-12-11T03:47:25Z
+segment L150 1 N qprobe rc=0 2026-12-11T03:58:23Z
+segment L150 1 N noise: neighbours 97 of 150 reported, 109926 transactions, 0 failed, error lines: connection 106, aborted 0, other 0 2026-12-11T03:58:46Z
+segment L150 2 B start 2026-12-11T03:58:56Z
+segment L150 2 B qprobe rc=0 2026-12-11T04:03:54Z
+segment L150 2 N start 2026-12-11T04:04:09Z
+segment L150 2 N qprobe rc=0 2026-12-11T04:15:08Z
+segment L150 2 N noise: neighbours 150 of 150 reported, 101624 transactions, 0 failed, error lines: connection 0, aborted 0, other 0 2026-12-11T04:15:25Z
+segment L150 3 B start 2026-12-11T04:15:35Z
+segment L150 3 B qprobe rc=0 2026-12-11T04:20:33Z
+segment L150 3 N start 2026-12-11T04:20:48Z
+segment L150 3 N qprobe rc=0 2026-12-11T04:31:46Z
+segment L150 3 N noise: neighbours 150 of 150 reported, 103729 transactions, 0 failed, error lines: connection 5, aborted 5, other 0 2026-12-11T04:32:04Z
+2026-12-11T04:55:40Z list tables ready on benchb0001: bench_customers 1000 rows, bench_items 10000 rows
+segment L599 4 B start 2026-12-11T04:55:40Z
+segment L599 4 B qprobe rc=0 2026-12-11T05:00:38Z
+segment L599 4 N start 2026-12-11T05:00:54Z
+segment L599 4 N qprobe rc=0 2026-12-11T05:11:52Z
+segment L599 4 N noise: neighbours 279 of 599 reported, 100471 transactions, 0 failed, error lines: connection 786, aborted 146, other 0 2026-12-11T05:12:45Z

@@ -1,0 +1,6 @@
+# Whole tests declared as intentionally unsupported (read by suite/compare.sh and suite/hunks.py). Synchronised from the
+# core repository's ci/regress at dleam-core 493b20ec (host and guest identical to the bundle core d86d8300; it differs from it
+# only in ci/regress and the core's experiment scripts). One per line: [regress:|isolation:]<test> [<item>] <reason>.
+# Without a suite prefix the line applies to both suites. The [item] tag is one of the items of suite/declared-hunks.txt.
+regress:database [CREATE DATABASE and other databases] CREATE DATABASE is refused with SQLSTATE 0A000
+regress:tablespace [tablespaces] tenants cannot create tablespaces by design

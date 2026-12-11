@@ -1,0 +1,63 @@
+== regress ==
+stock: 243 tests (ok 243) / core: 243 tests (ok 241)
+declared tests: 2 (outside the declarations: 241)
+same status as stock, declared tests (declared.txt, 2) excluded: 241 / 241 = 100.0%
+status differs from stock (undeclared): none
+declared tests:
+  declared database: ok -> not ok ([CREATE DATABASE and other databases] CREATE DATABASE is refused with SQLSTATE 0A000)
+  declared tablespace: ok -> not ok ([tablespaces] tenants cannot create tablespaces by design)
+declared hunks (declared-hunks.txt):
+  ok by declared hunks test_setup: 1 declared hunks
+  ok by declared hunks numeric: 2 declared hunks
+  ok by declared hunks regproc: 3 declared hunks
+  ok by declared hunks type_sanity: 2 declared hunks
+  ok by declared hunks vacuum: 1 declared hunks
+  ok by declared hunks sanity_check: 1 declared hunks
+  ok by declared hunks select_distinct: 5 declared hunks
+  ok by declared hunks subselect: 3 declared hunks
+  ok by declared hunks join: 1 declared hunks
+  ok by declared hunks aggregates: 7 declared hunks
+  ok by declared hunks btree_index: 2 declared hunks
+  ok by declared hunks brin: 1 declared hunks
+  ok by declared hunks privileges: 7 declared hunks
+  ok by declared hunks join_hash: 15 declared hunks
+  ok by declared hunks misc_functions: 5 declared hunks
+  ok by declared hunks sysviews: 1 declared hunks
+  ok by declared hunks tidrangescan: 1 declared hunks
+  ok by declared hunks incremental_sort: 6 declared hunks
+  ok by declared hunks psql: 2 declared hunks
+  ok by declared hunks select_parallel: 13 declared hunks
+  ok by declared hunks write_parallel: 1 declared hunks
+  ok by declared hunks vacuum_parallel: 2 declared hunks
+  ok by declared hunks plpgsql: 2 declared hunks
+  ok by declared hunks prepare: 1 declared hunks
+  ok by declared hunks with: 1 declared hunks
+  ok by declared hunks rowtypes_alter: 4 declared hunks
+  ok by declared hunks partition_join: 1 declared hunks
+  ok by declared hunks partition_prune: 4 declared hunks
+  ok by declared hunks partition_aggregate: 10 declared hunks
+  ok by declared hunks tuplesort: 1 declared hunks
+  ok by declared hunks explain: 2 declared hunks
+  ok by declared hunks memoize: 1 declared hunks
+  ok by declared hunks stats: 4 declared hunks
+  ok by declared hunks eager_aggregate: 1 declared hunks
+== isolation (stock without parallel workers) ==
+stock: 139 tests (ok 138) / core: 139 tests (ok 139)
+declared tests: 0 (outside the declarations: 139)
+ok on the core among tests ok on stock, declared tests (declared.txt, 0) excluded: 138 / 138 = 100.0% (all tests: 138 / 138)
+undeclared tests that fail on the core (ok on stock): none
+undeclared tests whose status differs from stock: 1
+status differs from stock (undeclared):
+  deadlock-parallel: stock=not ok core=ok
+declared hunks (declared-hunks.txt):
+  ok by declared hunks multiple-row-versions: 1 declared hunks
+  ok by declared hunks deadlock-hard: 1 declared hunks
+  ok by declared hunks deadlock-parallel: 1 declared hunks
+  ok by declared hunks intra-grant-inplace: 2 declared hunks
+  ok by declared hunks intra-grant-inplace-db: 1 declared hunks
+  ok by declared hunks reindex-schema: 2 declared hunks
+  ok by declared hunks multiple-cic: 1 declared hunks
+  ok by declared hunks rowtypes-alter: 1 declared hunks
+  ok by declared hunks vacuum-concurrent-drop: 2 declared hunks
+  ok by declared hunks serializable-parallel: 1 declared hunks
+  ok by declared hunks tablespace-dependency-locking: 1 declared hunks

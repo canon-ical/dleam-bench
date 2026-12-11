@@ -1,0 +1,12 @@
+diff -U3 /e/insert-conflict-do-update-4.out /r/insert-conflict-do-update-4.out
+--- /e/insert-conflict-do-update-4.out
++++ /r/insert-conflict-do-update-4.out
+@@ -1,8 +1,6 @@
+ Parsed test spec with 2 sessions
+ 
+ starting permutation: lock2 insert1 update2a c2 select1 c1
+-step lock2: SELECT * FROM upsert WHERE i = 1 FOR UPDATE;
+-i| j|  k
++setup failed: ERROR:  the cluster's DDL lane is busy
++DETAIL:  Another database on this cluster is running DDL, and DDL runs one statement at a time per cluster.
++HINT:  Retry the transaction later.

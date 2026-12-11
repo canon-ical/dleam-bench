@@ -1,0 +1,721 @@
+diff -U3 /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/multiple-row-versions.out /home/ubuntu/runs/regress-core-isolation/results/multiple-row-versions.out
+--- /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/multiple-row-versions.out	2026-11-16 20:02:58.000000000 +0000
++++ /home/ubuntu/runs/regress-core-isolation/results/multiple-row-versions.out	2026-12-11 00:30:27.935867748 +0000
+@@ -1,30 +1,5 @@
+ Parsed test spec with 4 sessions
+ 
+ starting permutation: rx1 wx2 c2 wx3 ry3 wy4 rz4 c4 c3 wz1 c1
+-step rx1: SELECT * FROM t WHERE id = 1000000;
+-     id|txt
+--------+---
+-1000000|   
+-(1 row)
+-
+-step wx2: UPDATE t SET txt = 'b' WHERE id = 1000000;
+-step c2: COMMIT;
+-step wx3: UPDATE t SET txt = 'c' WHERE id = 1000000;
+-step ry3: SELECT * FROM t WHERE id = 500000;
+-    id|txt
+-------+---
+-500000|   
+-(1 row)
+-
+-step wy4: UPDATE t SET txt = 'd' WHERE id = 500000;
+-step rz4: SELECT * FROM t WHERE id = 1;
+-id|txt
+---+---
+- 1|   
+-(1 row)
+-
+-step c4: COMMIT;
+-step c3: COMMIT;
+-step wz1: UPDATE t SET txt = 'a' WHERE id = 1;
+-ERROR:  could not serialize access due to read/write dependencies among transactions
+-step c1: COMMIT;
++setup failed: ERROR:  canceling statement due to statement CPU time limit
++DETAIL:  The statement used 1000 ms of CPU time; the limit is "dleam.statement_cpu_limit" (1000 ms).
+diff -U3 /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/deadlock-hard.out /home/ubuntu/runs/regress-core-isolation/results/deadlock-hard.out
+--- /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/deadlock-hard.out	2026-11-16 20:02:58.000000000 +0000
++++ /home/ubuntu/runs/regress-core-isolation/results/deadlock-hard.out	2026-12-11 00:30:32.424929908 +0000
+@@ -1,36 +1,2 @@
+ Parsed test spec with 8 sessions
+-
+-starting permutation: s1a1 s2a2 s3a3 s4a4 s5a5 s6a6 s7a7 s8a8 s1a2 s2a3 s3a4 s4a5 s5a6 s6a7 s7a8 s8a1 s8c s7c s6c s5c s4c s3c s2c s1c
+-step s1a1: LOCK TABLE a1;
+-step s2a2: LOCK TABLE a2;
+-step s3a3: LOCK TABLE a3;
+-step s4a4: LOCK TABLE a4;
+-step s5a5: LOCK TABLE a5;
+-step s6a6: LOCK TABLE a6;
+-step s7a7: LOCK TABLE a7;
+-step s8a8: LOCK TABLE a8;
+-step s1a2: LOCK TABLE a2; <waiting ...>
+-step s2a3: LOCK TABLE a3; <waiting ...>
+-step s3a4: LOCK TABLE a4; <waiting ...>
+-step s4a5: LOCK TABLE a5; <waiting ...>
+-step s5a6: LOCK TABLE a6; <waiting ...>
+-step s6a7: LOCK TABLE a7; <waiting ...>
+-step s7a8: LOCK TABLE a8; <waiting ...>
+-step s8a1: LOCK TABLE a1; <waiting ...>
+-step s8a1: <... completed>
+-ERROR:  deadlock detected
+-step s7a8: <... completed>
+-step s8c: COMMIT;
+-step s7c: COMMIT;
+-step s6a7: <... completed>
+-step s6c: COMMIT;
+-step s5a6: <... completed>
+-step s5c: COMMIT;
+-step s4a5: <... completed>
+-step s4c: COMMIT;
+-step s3a4: <... completed>
+-step s3c: COMMIT;
+-step s2a3: <... completed>
+-step s2c: COMMIT;
+-step s1a2: <... completed>
+-step s1c: COMMIT;
++Connection 8 failed: connection to server at "127.0.0.1", port 5499 failed: FATAL:  too many connections for database "isolation_regression"
+diff -U3 /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/deadlock-parallel.out /home/ubuntu/runs/regress-core-isolation/results/deadlock-parallel.out
+--- /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/deadlock-parallel.out	2026-11-16 20:02:58.000000000 +0000
++++ /home/ubuntu/runs/regress-core-isolation/results/deadlock-parallel.out	2026-12-11 00:30:33.097939209 +0000
+@@ -1,68 +1,4 @@
+ Parsed test spec with 4 sessions
+ 
+ starting permutation: d1a1 d2a2 e1l e2l d1a2 d2a1 d1c e1c d2c e2c
+-step d1a1: SELECT lock_share(1,x), lock_excl(3,x) FROM bigt LIMIT 1;
+-lock_share|lock_excl
+-----------+---------
+-         1|        1
+-(1 row)
+-
+-step d2a2: select lock_share(2,x) FROM bigt LIMIT 1;
+-lock_share
+-----------
+-         1
+-(1 row)
+-
+-step e1l: SELECT lock_excl(1,x) FROM bigt LIMIT 1; <waiting ...>
+-step e2l: SELECT lock_excl(2,x) FROM bigt LIMIT 1; <waiting ...>
+-step d1a2: SET debug_parallel_query = on;
+-			  SET parallel_setup_cost = 0;
+-			  SET parallel_tuple_cost = 0;
+-			  SET min_parallel_table_scan_size = 0;
+-			  SET parallel_leader_participation = off;
+-			  SET max_parallel_workers_per_gather = 3;
+-			  SELECT sum(lock_share(2,x)) FROM bigt; <waiting ...>
+-step d2a1: SET debug_parallel_query = on;
+-			  SET parallel_setup_cost = 0;
+-			  SET parallel_tuple_cost = 0;
+-			  SET min_parallel_table_scan_size = 0;
+-			  SET parallel_leader_participation = off;
+-			  SET max_parallel_workers_per_gather = 3;
+-			  SELECT sum(lock_share(1,x)) FROM bigt;
+-			  SET debug_parallel_query = off;
+-			  RESET parallel_setup_cost;
+-			  RESET parallel_tuple_cost;
+-			  SELECT lock_share(3,x) FROM bigt LIMIT 1; <waiting ...>
+-step d1a2: <... completed>
+-  sum
+------
+-10000
+-(1 row)
+-
+-step d1c: COMMIT;
+-step e1l: <... completed>
+-lock_excl
+----------
+-        1
+-(1 row)
+-
+-step d2a1: <... completed>
+-  sum
+------
+-10000
+-(1 row)
+-
+-lock_share
+-----------
+-         1
+-(1 row)
+-
+-step e1c: COMMIT;
+-step d2c: COMMIT;
+-step e2l: <... completed>
+-lock_excl
+----------
+-        1
+-(1 row)
+-
+-step e2c: COMMIT;
++setup of session d1 failed: ERROR:  parameter "debug_parallel_query" cannot be changed
+diff -U3 /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/intra-grant-inplace.out /home/ubuntu/runs/regress-core-isolation/results/intra-grant-inplace.out
+--- /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/intra-grant-inplace.out	2026-11-16 20:02:58.000000000 +0000
++++ /home/ubuntu/runs/regress-core-isolation/results/intra-grant-inplace.out	2026-12-11 00:31:25.287647713 +0000
+@@ -148,18 +148,20 @@
+ f          
+ (1 row)
+ 
+-step addk2: ALTER TABLE intra_grant_inplace ADD PRIMARY KEY (c); <waiting ...>
++s2: NOTICE:  waiting for the cluster's DDL lane (another database is running DDL)
++isolationtester: canceling step addk2 after 40 seconds
++step addk2: ALTER TABLE intra_grant_inplace ADD PRIMARY KEY (c);
++ERROR:  canceling statement due to user request
+ step r3: ROLLBACK;
+ step grant1: <... completed>
+ step c1: COMMIT;
+-step addk2: <... completed>
+ step read2: 
+ 	SELECT relhasindex FROM pg_class
+ 	WHERE oid = 'intra_grant_inplace'::regclass;
+ 
+ relhasindex
+ -----------
+-t          
++f          
+ (1 row)
+ 
+ 
+@@ -179,75 +181,4 @@
+ 	GRANT SELECT ON intra_grant_inplace TO PUBLIC;
+  <waiting ...>
+ step addk2: ALTER TABLE intra_grant_inplace ADD PRIMARY KEY (c); <waiting ...>
+-step addk2: <... completed>
+-ERROR:  deadlock detected
+-step grant1: <... completed>
+-step c2: COMMIT;
+-step c1: COMMIT;
+-step read2: 
+-	SELECT relhasindex FROM pg_class
+-	WHERE oid = 'intra_grant_inplace'::regclass;
+-
+-relhasindex
+------------
+-f          
+-(1 row)
+-
+-
+-starting permutation: b1 grant1 b3 sfu3 revoke4 c1 r3
+-step b1: BEGIN;
+-step grant1: 
+-	GRANT SELECT ON intra_grant_inplace TO PUBLIC;
+-
+-step b3: BEGIN ISOLATION LEVEL READ COMMITTED;
+-step sfu3: 
+-	SELECT relhasindex FROM pg_class
+-	WHERE oid = 'intra_grant_inplace'::regclass FOR UPDATE;
+- <waiting ...>
+-step revoke4: 
+-	DO $$
+-	BEGIN
+-		REVOKE SELECT ON intra_grant_inplace FROM PUBLIC;
+-	EXCEPTION WHEN others THEN
+-		RAISE WARNING 'got: %', regexp_replace(sqlerrm, '[0-9]+', 'REDACTED');
+-	END
+-	$$;
+- <waiting ...>
+-step c1: COMMIT;
+-step sfu3: <... completed>
+-relhasindex
+------------
+-f          
+-(1 row)
+-
+-step r3: ROLLBACK;
+-step revoke4: <... completed>
+-
+-starting permutation: b1 drop1 b3 sfu3 revoke4 c1 r3
+-step b1: BEGIN;
+-step drop1: 
+-	DELETE FROM pg_class WHERE relname = 'intra_grant_inplace';
+-
+-step b3: BEGIN ISOLATION LEVEL READ COMMITTED;
+-step sfu3: 
+-	SELECT relhasindex FROM pg_class
+-	WHERE oid = 'intra_grant_inplace'::regclass FOR UPDATE;
+- <waiting ...>
+-step revoke4: 
+-	DO $$
+-	BEGIN
+-		REVOKE SELECT ON intra_grant_inplace FROM PUBLIC;
+-	EXCEPTION WHEN others THEN
+-		RAISE WARNING 'got: %', regexp_replace(sqlerrm, '[0-9]+', 'REDACTED');
+-	END
+-	$$;
+- <waiting ...>
+-step c1: COMMIT;
+-step sfu3: <... completed>
+-relhasindex
+------------
+-(0 rows)
+-
+-s4: WARNING:  got: cache lookup failed for relation REDACTED
+-step revoke4: <... completed>
+-step r3: ROLLBACK;
++s2: NOTICE:  waiting for the cluster's DDL lane (another database is running DDL)
+diff -U3 /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/intra-grant-inplace-db.out /home/ubuntu/runs/regress-core-isolation/results/intra-grant-inplace-db.out
+--- /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/intra-grant-inplace-db.out	2026-11-16 20:02:58.000000000 +0000
++++ /home/ubuntu/runs/regress-core-isolation/results/intra-grant-inplace-db.out	2026-12-11 00:31:49.398968070 +0000
+@@ -9,6 +9,17 @@
+ step grant1: 
+ 	GRANT TEMP ON DATABASE isolation_regression TO regress_temp_grantee;
+ 
++s2: WARNING:  permission denied to vacuum "pg_authid", skipping it
++s2: WARNING:  permission denied to vacuum "pg_subscription", skipping it
++s2: WARNING:  permission denied to vacuum "pg_database", skipping it
++s2: WARNING:  permission denied to vacuum "pg_db_role_setting", skipping it
++s2: WARNING:  permission denied to vacuum "pg_tablespace", skipping it
++s2: WARNING:  permission denied to vacuum "pg_auth_members", skipping it
++s2: WARNING:  permission denied to vacuum "pg_shdepend", skipping it
++s2: WARNING:  permission denied to vacuum "pg_shdescription", skipping it
++s2: WARNING:  permission denied to vacuum "pg_replication_origin", skipping it
++s2: WARNING:  permission denied to vacuum "pg_shseclabel", skipping it
++s2: WARNING:  permission denied to vacuum "pg_parameter_acl", skipping it
+ step vac2: VACUUM (FREEZE); <waiting ...>
+ step snap3: 
+ 	INSERT INTO frozen_witness
+diff -U3 /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/reindex-schema.out /home/ubuntu/runs/regress-core-isolation/results/reindex-schema.out
+--- /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/reindex-schema.out	2026-11-16 20:02:58.000000000 +0000
++++ /home/ubuntu/runs/regress-core-isolation/results/reindex-schema.out	2026-12-11 00:32:40.278633731 +0000
+@@ -4,7 +4,10 @@
+ step begin1: BEGIN;
+ step lock1: LOCK reindex_schema.tab_locked IN SHARE UPDATE EXCLUSIVE MODE;
+ step reindex2: REINDEX SCHEMA reindex_schema; <waiting ...>
++s3: NOTICE:  waiting for the cluster's DDL lane (another database is running DDL)
++isolationtester: canceling step drop3 after 40 seconds
+ step drop3: DROP TABLE reindex_schema.tab_dropped;
++ERROR:  canceling statement due to user request
+ step end1: COMMIT;
+ step reindex2: <... completed>
+ 
+@@ -12,6 +15,4 @@
+ step begin1: BEGIN;
+ step lock1: LOCK reindex_schema.tab_locked IN SHARE UPDATE EXCLUSIVE MODE;
+ step reindex_conc2: REINDEX SCHEMA CONCURRENTLY reindex_schema; <waiting ...>
+-step drop3: DROP TABLE reindex_schema.tab_dropped;
+-step end1: COMMIT;
+-step reindex_conc2: <... completed>
++s3: NOTICE:  waiting for the cluster's DDL lane (another database is running DDL)
+diff -U3 /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/multiple-cic.out /home/ubuntu/runs/regress-core-isolation/results/multiple-cic.out
+--- /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/multiple-cic.out	2026-11-16 20:02:58.000000000 +0000
++++ /home/ubuntu/runs/regress-core-isolation/results/multiple-cic.out	2026-12-11 00:33:46.678417508 +0000
+@@ -15,7 +15,10 @@
+ 		CREATE INDEX CONCURRENTLY mcic_two_pkey ON mcic_two (id)
+ 		WHERE unlck();
+  <waiting ...>
++isolationtester: canceling step s1i after 40 seconds
+ step s1i: <... completed>
++ERROR:  canceling statement due to user request
++s2: NOTICE:  waiting for the cluster's DDL lane (another database is running DDL)
+ step s2i: <... completed>
+ unlck
+ -----
+diff -U3 /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/rowtypes-alter.out /home/ubuntu/runs/regress-core-isolation/results/rowtypes-alter.out
+--- /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/rowtypes-alter.out	2026-11-16 20:02:58.000000000 +0000
++++ /home/ubuntu/runs/regress-core-isolation/results/rowtypes-alter.out	2026-12-11 00:33:55.396673104 +0000
+@@ -1,160 +1,4 @@
+ Parsed test spec with 3 sessions
+ 
+ starting permutation: s1_prepare s1_exec_tab s1_exec_type s2_alter_tab s2_alter_type s1_exec_tab s1_exec_type
+-step s1_prepare: 
+-    PREPARE rta_tab_const AS SELECT '(1,\\x4649584d45)'::rta_tab;
+-    PREPARE rta_type_const AS SELECT '(1,\\x4649584d45)'::rta_type;
+-
+-step s1_exec_tab: EXECUTE rta_tab_const;
+-rta_tab            
+--------------------
+-(1,"\\x4649584d45")
+-(1 row)
+-
+-step s1_exec_type: EXECUTE rta_type_const;
+-rta_type           
+--------------------
+-(1,"\\x4649584d45")
+-(1 row)
+-
+-step s2_alter_tab: ALTER TABLE rta_tab ALTER COLUMN b TYPE text;
+-step s2_alter_type: ALTER TYPE rta_type ALTER ATTRIBUTE b TYPE text;
+-step s1_exec_tab: EXECUTE rta_tab_const;
+-ERROR:  row type of datum tuple was altered after the datum's creation
+-step s1_exec_type: EXECUTE rta_type_const;
+-ERROR:  row type of datum tuple was altered after the datum's creation
+-
+-starting permutation: s1_begin s1_declare s1_fetch s2_alter_tab s1_inval s1_fetch s1_commit
+-step s1_begin: BEGIN;
+-step s1_declare: 
+-    DECLARE rta_cur CURSOR FOR
+-    SELECT '(1,\\x4649584d45)'::rta_tab FROM generate_series(1, 3);
+-
+-step s1_fetch: FETCH NEXT FROM rta_cur;
+-rta_tab            
+--------------------
+-(1,"\\x4649584d45")
+-(1 row)
+-
+-step s2_alter_tab: ALTER TABLE rta_tab ALTER COLUMN b TYPE text;
+-step s1_inval: LOCK rta_lockme;
+-step s1_fetch: FETCH NEXT FROM rta_cur;
+-ERROR:  row type of datum tuple was altered after the datum's creation
+-step s1_commit: COMMIT;
+-
+-starting permutation: s1_declare_hold s1_fetch_hold s2_alter_tab s1_fetch_hold
+-step s1_declare_hold: 
+-    DECLARE rta_hold CURSOR WITH HOLD FOR
+-    SELECT '(1,\\x4649584d45)'::rta_tab FROM generate_series(1, 3);
+-
+-step s1_fetch_hold: FETCH NEXT FROM rta_hold;
+-rta_tab            
+--------------------
+-(1,"\\x4649584d45")
+-(1 row)
+-
+-step s2_alter_tab: ALTER TABLE rta_tab ALTER COLUMN b TYPE text;
+-step s1_fetch_hold: FETCH NEXT FROM rta_hold;
+-ERROR:  row type of datum tuple was altered after the datum's creation
+-
+-starting permutation: s2_lock s1_var s2_alter_tab s2_unlock
+-step s2_lock: SELECT pg_advisory_lock(1);
+-pg_advisory_lock
+-----------------
+-                
+-(1 row)
+-
+-step s1_var: 
+-    DO $$
+-    DECLARE
+-        v rta_tab;
+-    BEGIN
+-        v := '(1,\\x4649584d45)'::rta_tab;
+-        COMMIT;
+-        PERFORM rta_wait();
+-        RAISE NOTICE 'v: %', v;
+-    END;
+-    $$;
+- <waiting ...>
+-step s2_alter_tab: ALTER TABLE rta_tab ALTER COLUMN b TYPE text;
+-step s2_unlock: SELECT pg_advisory_unlock(1);
+-pg_advisory_unlock
+-------------------
+-t                 
+-(1 row)
+-
+-step s1_var: <... completed>
+-ERROR:  row type of datum tuple was altered after the datum's creation
+-
+-starting permutation: s2_lock s1_query s2_alter_tab s2_unlock
+-step s2_lock: SELECT pg_advisory_lock(1);
+-pg_advisory_lock
+-----------------
+-                
+-(1 row)
+-
+-step s1_query: 
+-    SELECT x::text, rta_wait(), x::text
+-    FROM (SELECT '(1,\\x4649584d45)'::rta_tab AS x OFFSET 0) s;
+- <waiting ...>
+-step s2_alter_tab: ALTER TABLE rta_tab ALTER COLUMN b TYPE text;
+-step s2_unlock: SELECT pg_advisory_unlock(1);
+-pg_advisory_unlock
+-------------------
+-t                 
+-(1 row)
+-
+-step s1_query: <... completed>
+-ERROR:  row type of datum tuple was altered after the datum's creation
+-
+-starting permutation: s1_prepare s1_exec_tab s2_alter_tab_same s1_exec_tab
+-step s1_prepare: 
+-    PREPARE rta_tab_const AS SELECT '(1,\\x4649584d45)'::rta_tab;
+-    PREPARE rta_type_const AS SELECT '(1,\\x4649584d45)'::rta_type;
+-
+-step s1_exec_tab: EXECUTE rta_tab_const;
+-rta_tab            
+--------------------
+-(1,"\\x4649584d45")
+-(1 row)
+-
+-step s2_alter_tab_same: ALTER TABLE rta_tab ALTER COLUMN b TYPE bytea;
+-step s1_exec_tab: EXECUTE rta_tab_const;
+-ERROR:  row type of datum tuple was altered after the datum's creation
+-
+-starting permutation: s3_explain s2_lock s3_leader s2_alter_type s2_unlock
+-step s3_explain: 
+-    EXPLAIN (COSTS OFF, VERBOSE) SELECT rta_wait_read(r)
+-    FROM (SELECT ROW(id, b)::rta_type AS r FROM rta_ptab WHERE id = 1 OFFSET 0) s;
+-
+-QUERY PLAN                                                  
+-------------------------------------------------------------
+-Subquery Scan on s                                          
+-  Output: rta_wait_read(s.r)                                
+-  ->  Gather                                                
+-        Output: (ROW(rta_ptab.id, rta_ptab.b)::rta_type)    
+-        Workers Planned: 2                                  
+-        ->  Parallel Seq Scan on public.rta_ptab            
+-              Output: ROW(rta_ptab.id, rta_ptab.b)::rta_type
+-              Filter: (rta_ptab.id = 1)                     
+-(8 rows)
+-
+-step s2_lock: SELECT pg_advisory_lock(1);
+-pg_advisory_lock
+-----------------
+-                
+-(1 row)
+-
+-step s3_leader: 
+-    SELECT rta_wait_read(r)
+-    FROM (SELECT ROW(id, b)::rta_type AS r FROM rta_ptab WHERE id = 1 OFFSET 0) s;
+- <waiting ...>
+-step s2_alter_type: ALTER TYPE rta_type ALTER ATTRIBUTE b TYPE text;
+-step s2_unlock: SELECT pg_advisory_unlock(1);
+-pg_advisory_unlock
+-------------------
+-t                 
+-(1 row)
+-
+-step s3_leader: <... completed>
+-ERROR:  row type of datum tuple was altered after the datum's creation
++setup of session s3 failed: ERROR:  parameter "max_parallel_workers_per_gather" cannot be changed
+diff -U3 /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/vacuum-concurrent-drop.out /home/ubuntu/runs/regress-core-isolation/results/vacuum-concurrent-drop.out
+--- /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/vacuum-concurrent-drop.out	2026-11-16 20:02:58.000000000 +0000
++++ /home/ubuntu/runs/regress-core-isolation/results/vacuum-concurrent-drop.out	2026-12-11 00:34:35.895806737 +0000
+@@ -6,11 +6,13 @@
+ 	LOCK part1 IN SHARE MODE;
+ 
+ step vac_specified: VACUUM part1, part2; <waiting ...>
++s1: NOTICE:  waiting for the cluster's DDL lane (another database is running DDL)
++isolationtester: canceling step drop_and_commit after 40 seconds
+ step drop_and_commit: 
+ 	DROP TABLE part2;
+ 	COMMIT;
+ 
+-s2: WARNING:  skipping vacuum of "part2" --- relation no longer exists
++ERROR:  canceling statement due to user request
+ step vac_specified: <... completed>
+ 
+ starting permutation: lock vac_all_parts drop_and_commit
+@@ -18,59 +20,62 @@
+ 	BEGIN;
+ 	LOCK part1 IN SHARE MODE;
+ 
+-step vac_all_parts: VACUUM parted; <waiting ...>
++ERROR:  current transaction is aborted, commands ignored until end of transaction block
++step vac_all_parts: VACUUM parted;
+ step drop_and_commit: 
+ 	DROP TABLE part2;
+ 	COMMIT;
+ 
+-step vac_all_parts: <... completed>
++ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ 
+ starting permutation: lock analyze_specified drop_and_commit
+ step lock: 
+ 	BEGIN;
+ 	LOCK part1 IN SHARE MODE;
+ 
+-step analyze_specified: ANALYZE part1, part2; <waiting ...>
++ERROR:  current transaction is aborted, commands ignored until end of transaction block
++step analyze_specified: ANALYZE part1, part2;
+ step drop_and_commit: 
+ 	DROP TABLE part2;
+ 	COMMIT;
+ 
+-s2: WARNING:  skipping analyze of "part2" --- relation no longer exists
+-step analyze_specified: <... completed>
++ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ 
+ starting permutation: lock analyze_all_parts drop_and_commit
+ step lock: 
+ 	BEGIN;
+ 	LOCK part1 IN SHARE MODE;
+ 
+-step analyze_all_parts: ANALYZE parted; <waiting ...>
++ERROR:  current transaction is aborted, commands ignored until end of transaction block
++step analyze_all_parts: ANALYZE parted;
+ step drop_and_commit: 
+ 	DROP TABLE part2;
+ 	COMMIT;
+ 
+-step analyze_all_parts: <... completed>
++ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ 
+ starting permutation: lock vac_analyze_specified drop_and_commit
+ step lock: 
+ 	BEGIN;
+ 	LOCK part1 IN SHARE MODE;
+ 
+-step vac_analyze_specified: VACUUM ANALYZE part1, part2; <waiting ...>
++ERROR:  current transaction is aborted, commands ignored until end of transaction block
++step vac_analyze_specified: VACUUM ANALYZE part1, part2;
+ step drop_and_commit: 
+ 	DROP TABLE part2;
+ 	COMMIT;
+ 
+-s2: WARNING:  skipping vacuum of "part2" --- relation no longer exists
+-step vac_analyze_specified: <... completed>
++ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ 
+ starting permutation: lock vac_analyze_all_parts drop_and_commit
+ step lock: 
+ 	BEGIN;
+ 	LOCK part1 IN SHARE MODE;
+ 
+-step vac_analyze_all_parts: VACUUM ANALYZE parted; <waiting ...>
++ERROR:  current transaction is aborted, commands ignored until end of transaction block
++step vac_analyze_all_parts: VACUUM ANALYZE parted;
+ step drop_and_commit: 
+ 	DROP TABLE part2;
+ 	COMMIT;
+ 
+-step vac_analyze_all_parts: <... completed>
++ERROR:  current transaction is aborted, commands ignored until end of transaction block
+diff -U3 /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/serializable-parallel.out /home/ubuntu/runs/regress-core-isolation/results/serializable-parallel.out
+--- /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/serializable-parallel.out	2026-11-16 20:02:58.000000000 +0000
++++ /home/ubuntu/runs/regress-core-isolation/results/serializable-parallel.out	2026-12-11 00:34:54.339296172 +0000
+@@ -1,58 +1,4 @@
+ Parsed test spec with 3 sessions
+ 
+ starting permutation: s2rx s2ry s1ry s1wy s1c s2wx s2c s3c
+-step s2rx: SELECT balance FROM bank_account WHERE id = 'X';
+-balance
+--------
+-      0
+-(1 row)
+-
+-step s2ry: SELECT balance FROM bank_account WHERE id = 'Y';
+-balance
+--------
+-      0
+-(1 row)
+-
+-step s1ry: SELECT balance FROM bank_account WHERE id = 'Y';
+-balance
+--------
+-      0
+-(1 row)
+-
+-step s1wy: UPDATE bank_account SET balance = 20 WHERE id = 'Y';
+-step s1c: COMMIT;
+-step s2wx: UPDATE bank_account SET balance = -11 WHERE id = 'X';
+-step s2c: COMMIT;
+-step s3c: COMMIT;
+-
+-starting permutation: s2rx s2ry s1ry s1wy s1c s3r s3c s2wx
+-step s2rx: SELECT balance FROM bank_account WHERE id = 'X';
+-balance
+--------
+-      0
+-(1 row)
+-
+-step s2ry: SELECT balance FROM bank_account WHERE id = 'Y';
+-balance
+--------
+-      0
+-(1 row)
+-
+-step s1ry: SELECT balance FROM bank_account WHERE id = 'Y';
+-balance
+--------
+-      0
+-(1 row)
+-
+-step s1wy: UPDATE bank_account SET balance = 20 WHERE id = 'Y';
+-step s1c: COMMIT;
+-step s3r: SELECT id, balance FROM bank_account WHERE id IN ('X', 'Y') ORDER BY id;
+-id|balance
+---+-------
+-X |      0
+-Y |     20
+-(2 rows)
+-
+-step s3c: COMMIT;
+-step s2wx: UPDATE bank_account SET balance = -11 WHERE id = 'X';
+-ERROR:  could not serialize access due to read/write dependencies among transactions
++setup of session s3 failed: ERROR:  parameter "debug_parallel_query" cannot be changed
+diff -U3 /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/tablespace-dependency-locking.out /home/ubuntu/runs/regress-core-isolation/results/tablespace-dependency-locking.out
+--- /home/ubuntu/src/postgresql-19.0/src/test/isolation/expected/tablespace-dependency-locking.out	2026-11-16 20:02:58.000000000 +0000
++++ /home/ubuntu/runs/regress-core-isolation/results/tablespace-dependency-locking.out	2026-12-11 00:34:55.203318722 +0000
+@@ -1,84 +1,4 @@
+ Parsed test spec with 3 sessions
+ 
+ starting permutation: s1_begin s1_create_table_in_tablespace s2_drop_tablespace s1_commit s1_drop_table s1_drop_tablespace
+-step s1_begin: BEGIN;
+-step s1_create_table_in_tablespace: 
+-	CREATE TABLE tbl_tablespace (a int) PARTITION BY RANGE (a)
+-		TABLESPACE regress_dependency_tablespace;
+-
+-step s2_drop_tablespace: DROP TABLESPACE regress_dependency_tablespace; <waiting ...>
+-step s1_commit: COMMIT;
+-step s2_drop_tablespace: <... completed>
+-ERROR:  tablespace "regress_dependency_tablespace" cannot be dropped because some objects depend on it
+-step s1_drop_table: DROP TABLE tbl_tablespace;
+-step s1_drop_tablespace: DROP TABLESPACE regress_dependency_tablespace;
+-
+-starting permutation: s1_begin s1_alter_tablespace s2_drop_tablespace s3_create_table_in_dropped_tablespace s1_rollback
+-step s1_begin: BEGIN;
+-step s1_alter_tablespace: 
+-	ALTER TABLESPACE regress_dependency_tablespace
+-		SET (random_page_cost = 1.1);
+-
+-step s2_drop_tablespace: DROP TABLESPACE regress_dependency_tablespace; <waiting ...>
+-step s3_create_table_in_dropped_tablespace: 
+-	DO $$
+-	BEGIN
+-		EXECUTE 'CREATE TABLE tbl_tablespace (a int) PARTITION BY RANGE (a)
+-			TABLESPACE regress_dependency_tablespace';
+-	EXCEPTION WHEN undefined_object THEN
+-		RAISE NOTICE 'referenced tablespace was concurrently dropped';
+-	END
+-	$$;
+- <waiting ...>
+-step s1_rollback: ROLLBACK;
+-step s2_drop_tablespace: <... completed>
+-s3: NOTICE:  referenced tablespace was concurrently dropped
+-step s3_create_table_in_dropped_tablespace: <... completed>
+-
+-starting permutation: s1_begin s1_alter_tablespace s2_drop_tablespace s1_create_table_in_tablespace s1_commit
+-step s1_begin: BEGIN;
+-step s1_alter_tablespace: 
+-	ALTER TABLESPACE regress_dependency_tablespace
+-		SET (random_page_cost = 1.1);
+-
+-step s2_drop_tablespace: DROP TABLESPACE regress_dependency_tablespace; <waiting ...>
+-step s1_create_table_in_tablespace: 
+-	CREATE TABLE tbl_tablespace (a int) PARTITION BY RANGE (a)
+-		TABLESPACE regress_dependency_tablespace;
+-
+-step s1_commit: COMMIT;
+-step s2_drop_tablespace: <... completed>
+-ERROR:  tablespace "regress_dependency_tablespace" cannot be dropped because some objects depend on it
+-
+-starting permutation: s1_begin s1_rename_tablespace s2_drop_tablespace s1_create_table_in_renamed_tablespace s1_commit
+-step s1_begin: BEGIN;
+-step s1_rename_tablespace: ALTER TABLESPACE regress_dependency_tablespace RENAME TO regress_dependency_tablespace_renamed;
+-step s2_drop_tablespace: DROP TABLESPACE regress_dependency_tablespace; <waiting ...>
+-step s1_create_table_in_renamed_tablespace: CREATE TABLE tbl_tablespace (a int) PARTITION BY RANGE (a) TABLESPACE regress_dependency_tablespace_renamed;
+-step s1_commit: COMMIT;
+-step s2_drop_tablespace: <... completed>
+-ERROR:  tablespace "regress_dependency_tablespace" cannot be dropped because some objects depend on it
+-
+-starting permutation: s1_begin s1_reassign_owned s2_drop_tablespace s1_create_table_in_tablespace s1_commit
+-step s1_begin: BEGIN;
+-step s1_reassign_owned: REASSIGN OWNED BY regress_ts_owner TO CURRENT_USER;
+-step s2_drop_tablespace: DROP TABLESPACE regress_dependency_tablespace; <waiting ...>
+-step s1_create_table_in_tablespace: 
+-	CREATE TABLE tbl_tablespace (a int) PARTITION BY RANGE (a)
+-		TABLESPACE regress_dependency_tablespace;
+-
+-step s1_commit: COMMIT;
+-step s2_drop_tablespace: <... completed>
+-ERROR:  tablespace "regress_dependency_tablespace" cannot be dropped because some objects depend on it
+-
+-starting permutation: s1_begin s1_drop_owned s2_drop_tablespace s1_create_table_in_tablespace s1_commit
+-step s1_begin: BEGIN;
+-step s1_drop_owned: DROP OWNED BY regress_ts_grantee;
+-step s2_drop_tablespace: DROP TABLESPACE regress_dependency_tablespace; <waiting ...>
+-step s1_create_table_in_tablespace: 
+-	CREATE TABLE tbl_tablespace (a int) PARTITION BY RANGE (a)
+-		TABLESPACE regress_dependency_tablespace;
+-
+-step s1_commit: COMMIT;
+-step s2_drop_tablespace: <... completed>
+-ERROR:  tablespace "regress_dependency_tablespace" cannot be dropped because some objects depend on it
++setup failed: ERROR:  CREATE TABLESPACE is not supported

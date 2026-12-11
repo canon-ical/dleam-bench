@@ -1,0 +1,10 @@
+# Template for the measuring Worker. Nothing here is specific to an account.
+# Deploy it into your own Cloudflare account, from this directory, with the wrangler version pinned in the Makefile
+# (WRANGLER_VERSION; README.md shows the same commands):
+#   npx wrangler@<version> secret put BENCH_TOKEN     # any long random string; run.sh sends it as a Bearer token
+#   npx wrangler@<version> deploy                      # prints the workers.dev URL; pass it to run.sh as EDGE_URL (.../bench)
+# The Worker has no bindings: no Durable Object, R2 or KV.
+name = "bench-edge"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true

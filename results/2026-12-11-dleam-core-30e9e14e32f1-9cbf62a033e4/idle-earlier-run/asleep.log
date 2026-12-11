@@ -1,0 +1,15 @@
+2026-12-11T00:33:51Z asleep ok want=0: targets asleep 0/0 (awake 0, no line 0); not counted: dleam_ledger=Swept/active=0 probe=Awake/active=1
+2026-12-11T00:33:51Z settle 300s before the reading (N=0)
+2026-12-11T00:38:52Z asleep ok want=0: targets asleep 0/0 (awake 0, no line 0); not counted: dleam_ledger=Swept/active=0 probe=Awake/active=1
+2026-12-11T00:46:18Z standby caught up: applied=0xba8b64c30 >= primary flushed=0xba8b604e8
+2026-12-11T00:46:18Z asleep ok want=150: targets asleep 150/150 (awake 0, no line 0); not counted: dleam_ledger=Swept/active=0 probe=Awake/active=1
+2026-12-11T00:46:18Z settle 300s before the reading (N=150)
+2026-12-11T00:51:19Z asleep ok want=150: targets asleep 150/150 (awake 0, no line 0); not counted: dleam_ledger=Swept/active=0 probe=Awake/active=1
+2026-12-11T00:58:48Z standby caught up: applied=0xc2183b878 >= primary flushed=0xc21839748
+2026-12-11T00:58:49Z asleep ok want=300: targets asleep 300/300 (awake 0, no line 0); not counted: dleam_ledger=Swept/active=0 probe=Awake/active=1
+2026-12-11T00:58:49Z settle 300s before the reading (N=300)
+2026-12-11T01:03:49Z asleep ok want=300: targets asleep 300/300 (awake 0, no line 0); not counted: dleam_ledger=Swept/active=0 probe=Awake/active=1
+2026-12-11T01:18:09Z standby caught up: applied=0xd12b94560 >= primary flushed=0xd12b8cf08
+2026-12-11T01:18:09Z asleep ok want=600: targets asleep 600/600 (awake 0, no line 0); not counted: dleam_ledger=Swept/active=0 probe=Awake/active=1
+2026-12-11T01:18:09Z settle 300s before the reading (N=600)
+2026-12-11T01:23:10Z asleep ok want=600: targets asleep 600/600 (awake 0, no line 0); not counted: dleam_ledger=Swept/active=0 probe=Awake/active=1

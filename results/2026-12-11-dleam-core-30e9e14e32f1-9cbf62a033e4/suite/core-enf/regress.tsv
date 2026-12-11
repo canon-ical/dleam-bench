@@ -1,0 +1,244 @@
+#name	status	ms
+test_setup	not ok	4107
+boolean	ok	62
+char	ok	26
+name	ok	33
+varchar	ok	25
+text	ok	32
+int2	ok	33
+int4	ok	41
+int8	ok	65
+oid	ok	31
+float4	ok	56
+float8	ok	78
+bit	ok	106
+numeric	not ok	527
+txid	ok	29
+uuid	ok	113
+enum	ok	128
+money	ok	52
+rangetypes	ok	1334
+pg_lsn	ok	29
+regproc	not ok	50
+strings	ok	291
+md5	ok	16
+numerology	ok	55
+point	ok	43
+lseg	ok	24
+line	ok	29
+box	ok	1187
+path	ok	30
+polygon	ok	1238
+circle	ok	27
+date	ok	91
+time	ok	37
+timetz	ok	51
+timestamp	ok	434
+timestamptz	ok	570
+interval	ok	148
+inet	ok	79
+macaddr	ok	38
+macaddr8	ok	51
+multirangetypes	ok	535
+geometry	ok	112
+horology	ok	142
+tstypes	ok	69
+regex	ok	444
+type_sanity	not ok	115
+opr_sanity	ok	361
+misc_sanity	ok	22
+comments	ok	13
+expressions	ok	65
+unicode	ok	21
+xid	ok	52
+mvcc	ok	580
+database	not ok	43
+stats_import	ok	646
+pg_ndistinct	ok	31
+pg_dependencies	ok	36
+oid8	ok	43
+encoding	ok	72
+euc_kr	ok	12
+copy	ok	527
+copyselect	ok	57
+copydml	ok	73
+copyencoding	ok	33
+insert	ok	840
+insert_conflict	ok	457
+create_function_c	ok	15
+create_misc	ok	248
+create_operator	ok	50
+create_procedure	ok	104
+create_table	ok	950
+create_type	ok	95
+create_schema	ok	113
+create_index	ok	2983
+create_index_spgist	ok	1924
+create_view	ok	603
+index_including	ok	301
+index_including_gist	ok	1874
+create_aggregate	ok	69
+create_function_sql	ok	204
+create_cast	ok	33
+constraints	ok	1183
+triggers	ok	1980
+select	ok	82
+inherit	ok	2170
+typed_table	ok	127
+vacuum	not ok	2030
+drop_if_exists	ok	111
+updatable_views	ok	1428
+roleattributes	ok	68
+create_am	ok	216
+hash_func	ok	44
+errors	ok	35
+infinite_recurse	ok	65
+sanity_check	not ok	878
+select_into	ok	106
+select_distinct	not ok	166
+select_distinct_on	ok	50
+select_implicit	ok	43
+select_having	ok	31
+subselect	not ok	484
+union	ok	224
+case	ok	57
+join	not ok	1466
+aggregates	not ok	2094
+transactions	ok	269
+random	ok	71
+portals	ok	159
+arrays	ok	300
+btree_index	not ok	8770
+hash_index	ok	5712
+update	ok	648
+delete	ok	36
+namespace	ok	68
+prepared_xacts	ok	12
+brin	not ok	990
+gin	ok	5192
+gist	ok	4181
+spgist	ok	3086
+privileges	not ok	1969
+init_privs	ok	16
+security_label	ok	59
+collate	ok	180
+matview	ok	549
+lock	ok	92
+replica_identity	ok	248
+rowsecurity	ok	1170
+object_address	ok	142
+tablesample	ok	94
+groupingsets	ok	745
+drop_operator	ok	32
+password	ok	134
+identity	ok	557
+generated_stored	ok	1156
+join_hash	not ok	2740
+brin_bloom	ok	509
+brin_multi	ok	1204
+create_table_like	ok	693
+alter_generic	ok	234
+alter_operator	ok	71
+misc	ok	566
+async	ok	16
+dbsize	ok	19
+merge	ok	614
+misc_functions	not ok	297
+nls	ok	15
+sysviews	not ok	608
+tsrf	ok	53
+tid	ok	60
+tidscan	ok	44
+tidrangescan	not ok	45
+collate.utf8	ok	47
+collate.icu.utf8	ok	13
+incremental_sort	not ok	666
+create_role	ok	126
+without_overlaps	ok	1411
+generated_virtual	ok	1095
+rules	ok	883
+psql	not ok	746
+psql_crosstab	ok	47
+psql_pipeline	ok	67
+amutils	ok	27
+stats_ext	ok	5828
+collate.linux.utf8	ok	14
+collate.windows.win1252	ok	14
+select_parallel	not ok	78
+write_parallel	not ok	16
+vacuum_parallel	not ok	1714
+maintain_every	ok	45
+publication	ok	1378
+subscription	ok	211
+select_views	ok	125
+portals_p2	ok	25
+portals_inflight	ok	42
+foreign_key	ok	3627
+dependency	ok	131
+guc	ok	109
+bitmapops	ok	4873
+combocid	ok	56
+tsearch	ok	415
+tsdicts	ok	87
+foreign_data	ok	1051
+window	ok	361
+xmlmap	ok	47
+functional_deps	ok	86
+advisory_lock	ok	39
+indirect_toast	ok	238
+equivclass	ok	102
+stats_rewrite	ok	171
+alter_column_type	ok	547
+json	ok	194
+jsonb	ok	527
+json_encoding	ok	28
+jsonpath	ok	67
+jsonpath_encoding	ok	20
+jsonb_jsonpath	ok	275
+sqljson	ok	178
+sqljson_queryfuncs	ok	256
+sqljson_jsontable	ok	142
+plancache	ok	124
+limit	ok	95
+plpgsql	not ok	2084
+copy2	ok	292
+temp	ok	389
+domain	ok	596
+rangefuncs	ok	377
+prepare	not ok	38
+conversion	ok	104
+truncate	ok	385
+alter_table	ok	3752
+sequence	ok	398
+polymorphism	ok	379
+rowtypes	ok	479
+returning	ok	191
+largeobject	ok	567
+with	not ok	297
+xml	ok	32
+rowtypes_alter	not ok	981
+partition_join	not ok	1884
+partition_prune	not ok	1365
+reloptions	ok	80
+hash_part	ok	48
+indexing	ok	1889
+partition_aggregate	not ok	2321
+partition_info	ok	116
+tuplesort	not ok	1424
+explain	not ok	79
+memoize	not ok	303
+stats	not ok	3257
+predicate	ok	147
+numa	ok	13
+eager_aggregate	not ok	432
+planner_est	ok	32
+attribute_version	ok	129
+compression	ok	201
+compression_lz4	ok	15
+compression_pglz	ok	21
+cluster	ok	2370
+oidjoins	ok	313
+event_trigger	ok	453
+event_trigger_login	ok	68
+fast_default	ok	525
+tablespace	not ok	307

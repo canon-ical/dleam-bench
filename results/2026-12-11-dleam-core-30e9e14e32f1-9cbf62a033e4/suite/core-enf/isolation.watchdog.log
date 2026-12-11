@@ -1,0 +1,18 @@
+watchdog killed isolationtester after 62s (parent pg_isolation_re 5618 held until cleanup is done)
+NOTICE:  drop cascades to 9 other objects
+DETAIL:  drop cascades to function lock_share(bigint)
+drop cascades to function lock_excl(bigint)
+drop cascades to function lock_share(integer,integer)
+drop cascades to function lock_excl(integer,integer)
+drop cascades to table bigt
+drop cascades to table d4_primary
+drop cascades to table d4_fk
+drop cascades to table d4_pid
+drop cascades to table intra_grant_inplace
+watchdog cleanup done, parent pg_isolation_re 5618 resumed
+watchdog killed isolationtester after 61s (parent pg_isolation_re 5618 held until cleanup is done)
+NOTICE:  drop cascades to 3 other objects
+DETAIL:  drop cascades to function blurt_and_lock_123(text)
+drop cascades to function blurt_and_lock_4(text)
+drop cascades to function ctoast_large_val()
+watchdog cleanup done, parent pg_isolation_re 5618 resumed

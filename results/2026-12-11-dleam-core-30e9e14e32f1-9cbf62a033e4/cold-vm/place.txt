@@ -1,0 +1,1 @@
+place=vm hostaddr=dns rounds=1 control_s=0
